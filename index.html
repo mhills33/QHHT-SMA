@@ -148,6 +148,24 @@
       border-bottom: none;
     }
 
+    .availability-empty {
+      margin: 10px 0 0;
+      text-align: center;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--soft-white);
+    }
+
+    .availability-empty a {
+      color: var(--electric-blue);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .availability-empty a:hover {
+      color: var(--neon-pink);
+    }
+
     .availability-date {
       font-weight: 600;
       white-space: nowrap;
@@ -706,7 +724,7 @@
 <nav style="position: sticky; top: 0; z-index: 1000; background: rgba(10, 22, 40, 0.95); backdrop-filter: blur(10px); border-bottom: 2px solid rgba(139, 92, 246, 0.4); padding: 15px 20px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); max-width: 1200px; margin: 0 auto;">
   <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
     
-    <a href="mailto:marni@gmail.com?subject=15-Minute%20Consultation%20Request&body=Hi%20Marni%2C%0D%0A%0D%0AI'd%20like%20to%20schedule%20a%2015-minute%20consultation.%0D%0A%0D%0AHere%20are%203%20times%20that%20would%20be%20convenient%20for%20me%3A%0D%0A%0D%0A1.%20%0D%0A2.%20%0D%0A3.%20%0D%0A%0D%0AThank%20you!" style="display: inline-block; padding: 12px 20px; background: linear-gradient(135deg, #ff006e, #8b5cf6); border: 2px solid #ff006e; border-radius: 8px; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(255, 0, 110, 0.4);">📞 Free 15-Min Consult</a>
+    <a href="mailto:marniqhht@gmail.com?subject=15-Minute%20Consultation%20Request&body=Hi%20Marni%2C%0D%0A%0D%0AI'd%20like%20to%20schedule%20a%2015-minute%20consultation.%0D%0A%0D%0AHere%20are%203%20times%20that%20would%20be%20convenient%20for%20me%3A%0D%0A%0D%0A1.%20%0D%0A2.%20%0D%0A3.%20%0D%0A%0D%0AThank%20you!" style="display: inline-block; padding: 12px 20px; background: linear-gradient(135deg, #ff006e, #8b5cf6); border: 2px solid #ff006e; border-radius: 8px; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(255, 0, 110, 0.4);">📞 Free 15-Min Consult</a>
     
     <a href="#booking" style="display: inline-block; padding: 12px 20px; background: linear-gradient(135deg, #a855f7, #8b5cf6); border: 2px solid #a855f7; border-radius: 8px; color: #ffffff; text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);">Booking</a>
     
@@ -734,6 +752,10 @@
           <li><span class="availability-date">Loading...</span><span class="availability-time"></span></li>
         </ul>
 
+        <p class="availability-empty" id="availability-empty" hidden>
+          Looking for a time? <a href="mailto:marniqhht@gmail.com?subject=QHHT%20Session%20Availability">Email me for availability</a>.
+        </p>
+
         <a href="https://calendly.com/marniqhht/qhht-session-with-marni" class="availability-link" target="_blank" rel="noopener">
           SEE ALL APPOINTMENTS →
         </a>
@@ -743,11 +765,7 @@
     <img src="images/marni-hero.png" alt="Marni Hills QHHT Practitioner" class="hero-image">
     
     <p class="hero-text">
-    QHHT (Dolores Cannon's Quantum Healing Hypnosis Technique) begins with something profound and rare: telling your complete life story to someone who listens radically—without interruption, judgment, or agenda. When do we ever get this? To speak the whole truth, including the parts we've fragmented, the experiences we rarely name, the threads we've never connected out loud. 
-        </p>
-
-  <p>
-      As you tell your story, something magical happens: patterns reveal themselves. A-ha moments emerge. You hear yourself say things you've never articulated, and suddenly the dots connect. The narrative becomes coherent in a way it never was before. Many clients say this alone is transformative—the act of being truly witnessed. Then we journey even deeper, guiding you into the Theta state where consciousness expands and you access your Higher Self—the part of you that holds all the answers. You'll explore dimensions of awareness that illuminate why things happened the way they did, what your soul came here to learn, and what's possible now. Every journey is uniquely yours.
+    QHHT begins with something profound and rare: telling your complete life story to someone who listens radically—without interruption, judgment, or agenda. When do we ever get this? To speak the whole truth, including the parts we've fragmented, the experiences we rarely name, the threads we've never connected out loud. As you tell your story, something magical happens: patterns reveal themselves. A-ha moments emerge. You hear yourself say things you've never articulated, and suddenly the dots connect. The narrative becomes coherent in a way it never was before. Many clients say this alone is transformative—the act of being truly witnessed. Then we journey even deeper, guiding you into the Theta state where consciousness expands and you access your Higher Self—the part of you that holds all the answers. You'll explore dimensions of awareness that illuminate why things happened the way they did, what your soul came here to learn, and what's possible now. Every journey is uniquely yours.
     </p>
     
     <ul class="benefits-list">
@@ -1105,21 +1123,30 @@ async function loadAvailability() {
 
     const data = await response.json();
     const appointments = Array.isArray(data.appointments) ? data.appointments : [];
+    const emptyMessage = document.getElementById('availability-empty');
 
     if (appointments.length === 0) {
-      list.innerHTML = '<li><span class=\"availability-date\">No openings</span><span class=\"availability-time\">See Calendly</span></li>';
+      list.hidden = true;
+      if (emptyMessage) emptyMessage.hidden = false;
       return;
     }
 
+    // When Calendly has openings, show the dates and hide the email prompt.
+    list.hidden = false;
+    if (emptyMessage) emptyMessage.hidden = true;
+
     list.innerHTML = appointments.slice(0, 5).map(appointment => `
       <li>
-        <span class=\"availability-date\">${escapeHtml(appointment.date)}</span>
-        <span class=\"availability-time\">${escapeHtml(appointment.time)}</span>
+        <span class="availability-date">${escapeHtml(appointment.date)}</span>
+        <span class="availability-time">${escapeHtml(appointment.time)}</span>
       </li>
     `).join('');
   } catch (error) {
     console.error('Could not load Calendly availability:', error);
-    list.innerHTML = '<li><span class=\"availability-date\">See Calendly</span><span class=\"availability-time\">for current times</span></li>';
+    const emptyMessage = document.getElementById('availability-empty');
+    if (emptyMessage) emptyMessage.hidden = true;
+    list.hidden = false;
+    list.innerHTML = '<li><span class="availability-date">See Calendly</span><span class="availability-time">for current times</span></li>';
   }
 }
 
